@@ -44,3 +44,289 @@ The best version of this feels like having a brilliant friend who never forgets 
 - "Someone Built This" Alerts (world monitoring)
 - Voice Capture (Whisper API / Web Speech)
 - Expert/Peer Commentary System (comments, forks, reactions)
+
+---
+
+## Engineering Decisions (from /plan-eng-review — 2026-03-19)
+
+### Stack
+- **Framework:** Next.js (app router) + Supabase + Anthropic SDK
+- **Streaming:** Vercel AI SDK (`streamText` + `useChat`) — Claude responses stream to UI in real time
+- **Validation:** Zod (`IdeaBriefSchema`) — strict validation of all Claude JSON output; any mismatch → save as draft
+
+### Auth
+- **Method:** Magic link (passwordless email) via Supabase Auth
+- **Capture before auth:** Guest captures idea → saved to `localStorage` → magic link signup → idea claimed to DB with server-side timestamp
+- **localStorage failure handling:** `try/catch` around every `localStorage.setItem()`. On quota exceeded: show warning + offer clipboard copy
+
+### Data Model (key decisions)
+- `ideas` table: two JSON columns — `brief` (shareable) and `conversation_log` (private, owner-only RLS)
+- `visibility_grants` table: `(idea_id, token UUID v4, created_at)` — "shared" = link-based, no account required
+- `contrib_log` table: append-only `(idea_id, user_id, action, created_at)` — never mutated
+
+### Privacy
+- Chain-of-thought conversation (`conversation_log`) is **always private** — even when idea is shared/open
+- Shared idea views return only `brief` content, never `conversation_log`
+
+### Sharing
+- "Shared" visibility = UUID v4 token link (`/ideas/share/[token]`) — no account required to view
+- "Open" = discoverable, indexed, no token needed
+
+### Serendipity Algorithm
+```
+weight = (days_since_created * 0.4) + (days_since_viewed * 0.6) + random() * 0.2
+ORDER BY weight DESC LIMIT 1
+-- Exclude ideas viewed today
+-- Never repeat today's already-surfaced idea (track in session)
+```
+
+### AI Execution Plan
+- Generated **async** after capture completes — doesn't block idea save
+- Shown with disclaimer: "AI-generated — verify before acting" (always visible, tested)
+
+### Required DB Indexes (day 1)
+```sql
+CREATE INDEX ON ideas (user_id, last_viewed_at, created_at);  -- serendipity
+CREATE INDEX ON visibility_grants (token);                     -- share links
+CREATE INDEX ON contrib_log (idea_id, created_at);            -- attribution
+```
+
+### Critical Gaps to Address in Implementation
+1. Supabase insert failure must be rescued — wrap all DB writes in try/catch with structured logging
+2. localStorage quota exceeded must be handled — never silent data loss on the capture path
+
+---
+
+## Design Decisions (from /plan-design-review — 2026-03-19)
+
+### Visual Identity: Warm Notebook
+
+The emotional promise is "brilliant friend who never forgets." The design should feel personal and analog — like a beautiful journal that also has a brain. Not a productivity SaaS.
+
+**Color System**
+```
+Background:     #FEFBF3  (warm cream — not white, not yellow)
+Surface/cards:  #FDF8EC  (slightly warmer than bg)
+Border:         #E5D5A3  (amber-tan, like aged paper edge)
+Primary text:   #1C1917  (warm near-black)
+Secondary text: #78716C  (warm gray)
+Accent:         #D97706  (amber — sparingly: CTAs, highlights only)
+Error:          #DC2626
+Success:        #65A30D
+```
+
+**Typography**
+```
+Headings (h1, h2):  Playfair Display, serif — idea titles, page headers
+Body / UI:          Inter, 400/500
+Timestamps/meta:    Inter, 12px, secondary color
+AI-generated text:  Inter italic — visually distinct from user's words
+
+Scale:
+  h1: 32px / 1.2 line-height
+  h2: 24px / 1.3
+  body: 16px / 1.6
+  small: 13px
+```
+
+**Spacing & Layout**
+```
+Base unit:        4px
+Card padding:     20px 24px
+Screen max-width: 680px (narrow — feels like a letter, not a dashboard)
+Mobile padding:   20px horizontal
+```
+
+**Dark Mode Palette** (`prefers-color-scheme: dark`)
+```
+Background:     #1A1510  (warm dark — not pure black)
+Surface/cards:  #211A13
+Border:         #4A3728
+Primary text:   #F5EDD8  (warm off-white)
+Secondary text: #A89880
+Accent:         #B45309  (darker amber — recheck contrast)
+```
+Contrast check required: #F5EDD8 on #1A1510 and #A89880 on #1A1510 must meet WCAG AA.
+
+**Anti-Slop Checklist (implementation guard)**
+```
+✗ No card grids with icons in circles
+✗ No hero section with gradient background
+✗ No blue primary color anywhere
+✗ No three-column feature list on landing
+✗ No rounded-full pill tags in neon colors
+✓ Narrow max-width — personal, not enterprise
+✓ Serif headings — signal thoughtfulness
+✓ Cream background — warmth, not productivity
+✓ AI text in italic — visually distinct
+```
+
+### Screen Layouts & Information Architecture
+
+**Navigation**
+```
+Mobile:  Top bar (logo + avatar) + bottom tab bar (Home | + New)
+Desktop: Top nav only (logo left, avatar right, nothing else)
+No sidebar. No nested menus. Single level.
+```
+
+**/ Dashboard**
+```
+Primary:   Serendipity card (above fold, full width)
+Secondary: "New Idea" CTA (if no serendipity card)
+Tertiary:  Recent ideas list (compact: title + date + visibility dot)
+```
+
+**/ → /capture (New Idea)**
+```
+Primary:   AI chat input (full-width, autofocused, no chrome)
+Secondary: Streaming AI response (below input, separated by amber line)
+Tertiary:  Draft recovery banner (if localStorage draft found)
+```
+
+**Capture → after brief renders**
+```
+Primary:   Idea brief card (title in Playfair Display)
+Secondary: Inline auth prompt (amber border, dismissable) — for guests only
+Tertiary:  "Generating plan..." skeleton (async, below brief)
+```
+
+**/ Ideas/[id] — Owner View**
+```
+Primary:   Idea title (h1, Playfair Display) + problem statement
+Secondary: AI execution plan (numbered steps + disclaimer)
+Tertiary:  Visibility strip + share link + tags + created date
+Hidden:    conversation_log — never shown, not even to owner in UI
+```
+
+**/ Ideas/share/[token] — Shared View**
+```
+Primary:   Idea title + problem statement
+Secondary: AI plan + disclaimer
+Soft CTA:  "Have your own ideas? → Ideas Shop" (acquisition, NOT a popup)
+No login wall. Fully public.
+```
+
+### Serendipity Card Design
+```
+┌─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+│  ✦ From 47 days ago
+│
+│  "A platform where ideas don't die"
+│
+│  Still interesting?   [Yes, revisit →]   [Archive]
+└─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+  Background: #FDF8EC, dashed amber border (#E5D5A3)
+  "✦" = SVG sparkle mark, amber color
+  Title shown in Playfair Display — user's exact words, NOT AI summary
+  Two actions only: [Yes, revisit →] (amber button) | [Archive] (ghost)
+  NO tags, no date picker, no share button — keep the moment quiet
+```
+
+### Landing Page
+```
+Ultra-minimal: one headline + one CTA. No feature list.
+
+     Ideas don't die here.
+
+     The AI helps you capture, revisit,
+     and develop your best thinking.
+
+     [ Drop an idea → ]
+
+(Playfair Display h1, Inter body, cream bg, centered, max-width 480px)
+```
+
+### Magic Link Auth Prompt (inline, post-capture)
+```
+Appears below idea brief as a soft inline banner — NOT a modal.
+Dismissable with × — idea stays in localStorage if dismissed.
+
+  ┌─ Give this idea a home ──────────────── × ┐
+  │  [your@email.com        ] [ Save → ]      │
+  └────────────────────────────────────────────┘
+  Amber border, 16px padding, same width as brief card above
+```
+
+### Interaction State Coverage
+
+| Feature | Loading | Empty | Error | Success | Partial |
+|---------|---------|-------|-------|---------|---------|
+| AI capture | "Thinking..." streaming text | Placeholder: "What's on your mind?" | Soft banner: "Saved as draft" + clipboard | Brief streams in | Streams but plan deferred |
+| Serendipity card | Skeleton (same shape) | Onboarding card: "Drop your first idea" | Falls back to most recent | Card with "✦ X days ago" | — |
+| Idea detail | Skeleton (title bar + blocks) | — | Full-page "Idea not found" + ← home | Full idea | Plan loading skeleton |
+| AI plan | 3 skeleton rows "Generating..." | — | Muted "Plan unavailable" (not alarming) | Numbered steps + disclaimer | — |
+| Visibility toggle | Disabled + spinner | — | Toast: "Couldn't update — try again" | Immediate state change | — |
+| Share link | — | — | Toast: "Copy failed — link is [url]" | Toast: "Link copied!" 2s | — |
+| Magic link sent | — | — | "Couldn't send — check email" | "Check your email" full screen | — |
+| Draft recovery | — | — | — | Soft banner: "We recovered a draft. Continue?" | — |
+
+### Responsive Specs
+
+**Mobile (< 640px)**
+```
+Dashboard:
+  Top bar: logo + avatar only
+  Serendipity card: full width, 20px margins
+  Ideas list: compact rows below card
+  Bottom tab bar: [Home] [+ New idea] — 44px tap height
+
+Capture:
+  Full screen = capture area. No chrome.
+  Keyboard pushes content up, not over input.
+  Back = ← chevron top-left.
+
+Idea Detail:
+  Single column, 20px padding.
+  Visibility strip: horizontal, 3 items.
+```
+
+**Desktop (> 1024px)**
+```
+Max-width 680px centered. Side margins fill with cream background.
+Nothing stretches full-width — maintains "letter" feel.
+Top nav only (no bottom bar).
+```
+
+**Touch targets:** All interactive elements minimum 44×44px.
+
+### Accessibility
+
+```
+Color contrast (WCAG AA):
+  #1C1917 on #FEFBF3 → ~14:1 ✓
+  #78716C on #FEFBF3 → ~5.5:1 ✓ (AA)
+  #D97706 on #FEFBF3 → ~2.9:1 — use only for large/bold text (>18px)
+
+Keyboard nav:
+  Tab order: top nav → serendipity card → [Revisit] → [Archive] → list
+  Capture: autofocus on input on load
+  Visibility strip: arrow keys between states
+  Toasts: Escape to dismiss
+
+ARIA:
+  SerendipityCard:  role="article" aria-label="Idea from {N} days ago"
+  VisibilityStrip:  role="radiogroup" aria-label="Idea visibility"
+  CaptureInput:     aria-label="Describe your idea"
+  Toast:            role="status" aria-live="polite"
+  AI plan text:     aria-label prefixed with "AI generated:"
+
+Reduced motion:
+  Skeleton shimmer: static color if prefers-reduced-motion
+  Transitions: < 200ms, ease-out
+```
+
+### Component Vocabulary (V1)
+```
+IdeaCard          — compact row: title + date + visibility dot
+SerendipityCard   — "✦ From X days ago" resurfacing card
+CaptureInput      — full-screen capture with streaming response
+IdeaBrief         — structured output: title, problem, hypothesis, tags
+PlanSteps         — numbered list + disclaimer footer
+VisibilityStrip   — 3-state toggle: ● Private ○ Shared ○ Open
+MagicLinkPrompt   — inline soft banner (NOT a modal)
+Toast             — 2s notification, bottom-center
+SkeletonCard      — animated shimmer placeholder
+
+NOT in V1: Modal, Sidebar, Tabs, Dropdown menus
+```
