@@ -24,9 +24,13 @@ export const GET = withErrorHandler(async (req: NextRequest, ctx) => {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  // Update last_viewed_at + contrib_log for owner
+  // Update last_viewed_at once per day for owner (prevents serendipity skew from repeated views)
   if (isOwner) {
-    await supabase.from("ideas").update({ last_viewed_at: new Date().toISOString() }).eq("id", id);
+    const today = new Date().toISOString().slice(0, 10); // "YYYY-MM-DD"
+    const lastViewed = idea.last_viewed_at ? idea.last_viewed_at.slice(0, 10) : null;
+    if (lastViewed !== today) {
+      await supabase.from("ideas").update({ last_viewed_at: new Date().toISOString() }).eq("id", id);
+    }
     await supabase.from("contrib_log").insert({ idea_id: id, user_id: user!.id, action: "viewed" });
   }
 

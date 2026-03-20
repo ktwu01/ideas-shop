@@ -28,13 +28,6 @@ export default function CapturePage() {
 
   const { messages, input, handleInputChange, handleSubmit, isLoading, setInput } = useChat({
     api: "/api/chat",
-    onFinish: async (message: Message) => {
-      // Check if this looks like the final JSON extraction
-      const text = message.content;
-      if (text.trim().startsWith("{") || text.includes('"title"')) {
-        await handleExtract();
-      }
-    },
   });
 
   // Check auth status

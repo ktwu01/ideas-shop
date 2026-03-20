@@ -13,12 +13,15 @@ export const POST = withErrorHandler(async (req: NextRequest, ctx) => {
 
   const { data: idea, error } = await supabase
     .from("ideas")
-    .select("id, user_id, brief")
+    .select("id, user_id, brief, ai_plan")
     .eq("id", id)
     .single();
 
   if (error || !idea) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (idea.user_id !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  // Idempotent: return existing plan without re-calling AI
+  if (idea.ai_plan) return NextResponse.json({ plan: idea.ai_plan });
 
   const briefResult = IdeaBriefSchema.safeParse(idea.brief);
   if (!briefResult.success) return NextResponse.json({ error: "Invalid brief" }, { status: 400 });
