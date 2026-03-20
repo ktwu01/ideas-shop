@@ -37,10 +37,10 @@ export default function AuthConfirmPage() {
         className="text-xl mb-2"
         style={{ fontFamily: "var(--font-serif)", color: "var(--color-text)" }}
       >
-        Signing you in…
+        正在登录……
       </p>
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-        Just a moment.
+        请稍候。
       </p>
     </main>
   );

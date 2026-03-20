@@ -14,19 +14,19 @@ interface SerendipityCardProps {
 export default function SerendipityCard({ idea, onArchive }: SerendipityCardProps) {
   const router = useRouter();
   const days = daysSince(idea.created_at);
-  const label = days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+  const label = days === 0 ? "今天" : days === 1 ? "昨天" : `${days} 天前`;
 
   return (
     <article
       className="rounded-lg p-5 border-2 border-dashed mb-6"
       style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-surface)" }}
-      aria-label={`Idea from ${label}`}
+      aria-label={`来自${label}的想法`}
     >
       {/* Sparkle + timestamp */}
       <div className="flex items-center gap-2 mb-3">
         <SparkleIcon />
         <span className="text-xs" style={{ color: "var(--color-muted)" }}>
-          From {label}
+          来自 {label}
         </span>
       </div>
 
@@ -40,7 +40,7 @@ export default function SerendipityCard({ idea, onArchive }: SerendipityCardProp
 
       {/* Still interesting? */}
       <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
-        Still interesting?
+        还有意思吗？
       </p>
 
       <div className="flex items-center gap-3">
@@ -54,7 +54,7 @@ export default function SerendipityCard({ idea, onArchive }: SerendipityCardProp
             minWidth: "44px",
           }}
         >
-          Yes, revisit →
+          是的，重温 →
         </button>
         <button
           onClick={() => onArchive(idea.id)}
@@ -67,7 +67,7 @@ export default function SerendipityCard({ idea, onArchive }: SerendipityCardProp
             minWidth: "44px",
           }}
         >
-          Archive
+          存档
         </button>
       </div>
     </article>

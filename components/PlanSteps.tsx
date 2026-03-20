@@ -14,11 +14,11 @@ export default function PlanSteps({ plan, loading }: PlanStepsProps) {
           className="text-xs font-medium uppercase tracking-wider mb-3"
           style={{ color: "var(--color-muted)" }}
         >
-          Exploration plan
+          探索计划
         </h2>
         <SkeletonCard lines={4} />
         <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
-          Generating plan…
+          正在生成计划……
         </p>
       </div>
     );
@@ -27,7 +27,7 @@ export default function PlanSteps({ plan, loading }: PlanStepsProps) {
   if (!plan || plan.steps.length === 0) {
     return (
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-        Plan unavailable.
+        暂无计划。
       </p>
     );
   }
@@ -38,11 +38,11 @@ export default function PlanSteps({ plan, loading }: PlanStepsProps) {
         className="text-xs font-medium uppercase tracking-wider mb-3"
         style={{ color: "var(--color-muted)" }}
       >
-        Exploration plan
+        探索计划
       </h2>
       <ol
         className="space-y-3"
-        aria-label="AI generated exploration plan"
+        aria-label="AI 生成的探索计划"
       >
         {plan.steps.map((step, i) => (
           <li key={i} className="flex gap-3 text-sm" style={{ color: "var(--color-text)" }}>
@@ -59,7 +59,7 @@ export default function PlanSteps({ plan, loading }: PlanStepsProps) {
       </ol>
       {/* Disclaimer — always visible, tested */}
       <p className="text-xs mt-4 pt-3 border-t" style={{ borderColor: "var(--color-border)", color: "var(--color-muted)" }}>
-        AI-generated — verify before acting
+        AI 生成 — 请自行验证后再行动
       </p>
     </div>
   );

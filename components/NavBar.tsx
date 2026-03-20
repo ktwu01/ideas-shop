@@ -16,7 +16,7 @@ export default function NavBar({ userEmail }: NavBarProps) {
       <header className="sticky top-0 z-10 border-b" style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-bg)" }}>
         <div className="mx-auto flex max-w-[680px] items-center justify-between px-5 h-14">
           <Link href="/" className="font-serif text-lg" style={{ color: "var(--color-text)", fontFamily: "var(--font-serif)" }}>
-            Ideas Shop
+            创意仓库
           </Link>
           <div className="flex items-center gap-3">
             {userEmail ? (
@@ -30,7 +30,7 @@ export default function NavBar({ userEmail }: NavBarProps) {
               </Link>
             ) : (
               <Link href="/capture" className="text-sm" style={{ color: "var(--color-muted)" }}>
-                Sign in
+                登录
               </Link>
             )}
           </div>
@@ -41,7 +41,7 @@ export default function NavBar({ userEmail }: NavBarProps) {
       <nav
         className="fixed bottom-0 left-0 right-0 z-10 flex sm:hidden border-t"
         style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-bg)" }}
-        aria-label="Main navigation"
+        aria-label="主导航"
       >
         <Link
           href="/"
@@ -49,7 +49,7 @@ export default function NavBar({ userEmail }: NavBarProps) {
           style={{ color: pathname === "/" ? "var(--color-accent)" : "var(--color-muted)", minHeight: "44px" }}
         >
           <HomeIcon />
-          Home
+          首页
         </Link>
         <Link
           href="/capture"
@@ -57,7 +57,7 @@ export default function NavBar({ userEmail }: NavBarProps) {
           style={{ color: isCapture ? "var(--color-accent)" : "var(--color-muted)", minHeight: "44px" }}
         >
           <PlusIcon />
-          New Idea
+          新想法
         </Link>
       </nav>
     </>

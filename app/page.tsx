@@ -50,12 +50,12 @@ function LandingPage() {
           className="mb-4"
           style={{ fontFamily: "var(--font-serif)", color: "var(--color-text)" }}
         >
-          Ideas don't die here.
+          好创意不会消失在这里。
         </h1>
         <p className="mb-10 text-base" style={{ color: "var(--color-muted)" }}>
-          The AI helps you capture, revisit,
+          AI 帮你捕捉、重温，
           <br />
-          and develop your best thinking.
+          并发展你最好的想法。
         </p>
         <Link
           href="/capture"
@@ -66,7 +66,7 @@ function LandingPage() {
             minHeight: "44px",
           }}
         >
-          Drop an idea →
+          记录一个想法 →
         </Link>
       </div>
     </main>

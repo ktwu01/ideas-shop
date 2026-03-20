@@ -13,7 +13,7 @@ export default function DraftRecoveryBanner({ onContinue, onDismiss }: DraftReco
       role="status"
     >
       <p className="text-sm" style={{ color: "var(--color-text)" }}>
-        We recovered a draft. Continue?
+        发现未完成的草稿，要继续吗？
       </p>
       <div className="flex gap-2 ml-4">
         <button
@@ -21,14 +21,14 @@ export default function DraftRecoveryBanner({ onContinue, onDismiss }: DraftReco
           className="text-sm font-medium px-3 py-1.5"
           style={{ color: "var(--color-accent)", minHeight: "44px" }}
         >
-          Continue
+          继续
         </button>
         <button
           onClick={onDismiss}
           className="text-sm px-3 py-1.5"
           style={{ color: "var(--color-muted)", minHeight: "44px" }}
         >
-          Discard
+          丢弃
         </button>
       </div>
     </div>

@@ -142,7 +142,7 @@ export default function CapturePage() {
           className="text-sm"
           style={{ color: "var(--color-muted)" }}
         >
-          ← Home
+          ← 首页
         </Link>
       </div>
 
@@ -158,12 +158,12 @@ export default function CapturePage() {
             className="rounded border p-3 mb-4 text-sm"
             style={{ borderColor: "var(--color-error)", color: "var(--color-error)" }}
           >
-            Storage full — your text isn't being saved automatically.{" "}
+            存储已满 — 内容无法自动保存。{" "}
             <button
               onClick={() => navigator.clipboard.writeText(input)}
               className="underline"
             >
-              Copy to clipboard
+              复制到剪贴板
             </button>
           </div>
         )}
@@ -178,7 +178,7 @@ export default function CapturePage() {
                   className="text-lg"
                   style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", color: "var(--color-muted)" }}
                 >
-                  What's on your mind?
+                  你在想什么？
                 </p>
               )}
               {messages.map((m: Message) => (
@@ -202,7 +202,7 @@ export default function CapturePage() {
                     className="inline-block px-4 py-2 rounded-lg text-sm"
                     style={{ backgroundColor: "var(--color-surface)", color: "var(--color-muted)", fontStyle: "italic" }}
                   >
-                    Thinking…
+                    思考中……
                   </span>
                 </div>
               )}
@@ -217,9 +217,9 @@ export default function CapturePage() {
               <textarea
                 value={input}
                 onChange={handleInputChange}
-                placeholder="Tell me more…"
+                placeholder="继续说……"
                 rows={3}
-                aria-label="Describe your idea"
+                aria-label="描述你的想法"
                 className="flex-1 resize-none rounded border px-3 py-2 text-sm"
                 style={{
                   borderColor: "var(--color-border)",
@@ -236,7 +236,7 @@ export default function CapturePage() {
                   className="px-4 py-2 rounded text-sm font-medium disabled:opacity-40"
                   style={{ backgroundColor: "var(--color-accent)", color: "#fff", minHeight: "44px" }}
                 >
-                  Send
+                  发送
                 </button>
                 {messages.length >= 2 && (
                   <button
@@ -246,7 +246,7 @@ export default function CapturePage() {
                     className="px-3 py-2 rounded text-xs border disabled:opacity-40"
                     style={{ borderColor: "var(--color-border)", color: "var(--color-muted)" }}
                   >
-                    {stage === "extracting" ? "Saving…" : "Done →"}
+                    {stage === "extracting" ? "保存中……" : "完成 →"}
                   </button>
                 )}
               </div>
@@ -259,7 +259,7 @@ export default function CapturePage() {
           <div>
             <IdeaBrief brief={brief} />
             <p className="text-sm mt-4" style={{ color: "var(--color-muted)" }}>
-              Saved! Redirecting to your idea…
+              已保存！正在跳转到你的想法……
             </p>
           </div>
         )}
@@ -271,10 +271,10 @@ export default function CapturePage() {
             style={{ borderColor: "var(--color-accent)", backgroundColor: "var(--color-surface)" }}
           >
             <p className="font-medium mb-2" style={{ color: "var(--color-text)" }}>
-              Saved as draft
+              已保存为草稿
             </p>
             <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-              Couldn't reach AI — your text is saved. Try again when you're ready.
+              无法连接 AI — 你的内容已保存。准备好后可以重试。
             </p>
             <button
               onClick={() => {
@@ -283,7 +283,7 @@ export default function CapturePage() {
               className="mt-4 text-sm underline"
               style={{ color: "var(--color-accent)" }}
             >
-              Try again
+              重试
             </button>
           </div>
         )}
@@ -295,10 +295,10 @@ export default function CapturePage() {
               className="text-2xl mb-3"
               style={{ fontFamily: "var(--font-serif)", color: "var(--color-text)" }}
             >
-              Check your email.
+              请查收邮件。
             </p>
             <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-              Your idea is waiting. Click the link to claim it.
+              你的想法在等你。点击邮件中的链接认领它。
             </p>
           </div>
         )}

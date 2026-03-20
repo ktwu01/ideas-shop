@@ -1,32 +1,32 @@
-# TODOS — Ideas Shop
+# 待办事项 — 创意仓库
 
-## P2 — Phase 2 (after core capture + AI is working)
+## P2 — 第二阶段（核心捕捉 + AI 功能稳定后）
 
-### Expert/Peer Commentary System
-- **What:** Comments, forks, and reactions on shared/open ideas.
-- **Why:** The README's core social promise: 'friends or domain experts can propose new approaches.' Without this, sharing is read-only.
-- **Pros:** Unlocks network effects. Makes open ideas collaborative. Attribution extends to commenters.
-- **Cons:** Needs moderation strategy. Cold start until there's an audience.
-- **Context:** Start with threaded comments + GitHub-style reactions. Forks (variant ideas) later.
-- **Effort:** M (human ~1 week / CC ~1.5 hours)
-- **Depends on:** Visibility controls + user accounts (Phase 1)
+### 专家/同伴评论系统
+- **内容：** 对共享/公开想法的评论、分叉与反应功能。
+- **原因：** README 的核心社交承诺："朋友或领域专家可以提出新方案。"没有这个功能，分享就只是单向展示。
+- **优点：** 释放网络效应。让公开想法变得可协作。归属权延伸至评论者。
+- **缺点：** 需要内容审核策略。在积累用户之前存在冷启动问题。
+- **背景：** 从带线索的评论 + GitHub 风格的反应开始。分叉（变体想法）留到后期。
+- **工作量：** M（人工约 1 周 / CC 约 1.5 小时）
+- **依赖：** 可见性控制 + 用户账户（第一阶段）
 
-### Idea Embeddings for Semantic Search
-- **What:** Store vector embedding of each idea in Supabase (pgvector) at capture time.
-- **Why:** Enables semantic deduplication ('have I had this idea before?'), idea clustering, and Phase 3 world-monitoring alerts.
-- **Pros:** Cheap to add at scale. Hard to retrofit later.
-- **Cons:** Adds pgvector extension. Small embedding API cost (~$0.0001/idea).
-- **Context:** Use Anthropic or OpenAI embedding API. Store in `ideas.embedding` column.
-- **Effort:** S (human ~1 day / CC ~20 min)
-- **Depends on:** Core capture flow
+### 想法向量嵌入与语义搜索
+- **内容：** 在捕捉时将每个想法的向量嵌入存储到 Supabase（pgvector）。
+- **原因：** 支持语义去重（"我之前有过这个想法吗？"）、想法聚类，以及第三阶段的世界动态监控提醒。
+- **优点：** 在规模化时成本极低。事后再加很难。
+- **缺点：** 需要 pgvector 扩展。嵌入 API 有少量费用（约 $0.0001/条想法）。
+- **背景：** 使用 Anthropic 或 OpenAI 嵌入 API，存储在 `ideas.embedding` 列。
+- **工作量：** S（人工约 1 天 / CC 约 20 分钟）
+- **依赖：** 核心捕捉流程
 
-## P3 — Phase 3 (platform expansion)
+## P3 — 第三阶段（平台扩展）
 
-### 'Someone Built This' World Monitoring Alerts
-- **What:** AI monitors product launches, papers, news, GitHub repos and notifies you when something related to your idea ships.
-- **Why:** Turns Ideas Shop from passive archive into active intelligence. No other idea tool does this.
-- **Pros:** Extremely high differentiation. Validation + competitive signal in one feature.
-- **Cons:** Requires reliable news/paper API. Semantic matching quality is hard.
-- **Context:** Needs idea embeddings (above) to work. Batch job: compare each idea's embedding against news feed embeddings daily.
-- **Effort:** L (human ~2 weeks / CC ~3 hours)
-- **Depends on:** Idea Embeddings for Semantic Search
+### "有人做出来了"世界动态监控提醒
+- **内容：** AI 监控产品发布、论文、新闻、GitHub 仓库，当有与你的想法相关的东西发布时通知你。
+- **原因：** 将创意仓库从被动存档变为主动情报系统。没有其他想法工具能做到这一点。
+- **优点：** 极高差异化。验证信号与竞争情报一体化。
+- **缺点：** 需要可靠的新闻/论文 API。语义匹配质量难以保证。
+- **背景：** 依赖上面的想法嵌入功能。批处理作业：每日将每个想法的嵌入与新闻 Feed 嵌入进行比对。
+- **工作量：** L（人工约 2 周 / CC 约 3 小时）
+- **依赖：** 想法向量嵌入与语义搜索

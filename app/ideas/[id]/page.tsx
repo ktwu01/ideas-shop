@@ -55,7 +55,7 @@ export default function IdeaDetailPage() {
       const { visibility, share_token } = await res.json();
       setIdea((prev) => prev ? { ...prev, visibility, share_token } : prev);
     } else {
-      addToast("Couldn't update — try again", "error");
+      addToast("更新失败 — 请重试", "error");
     }
   }
 
@@ -64,9 +64,9 @@ export default function IdeaDetailPage() {
     const url = `${window.location.origin}/ideas/share/${idea.share_token}`;
     try {
       await navigator.clipboard.writeText(url);
-      addToast("Link copied!");
+      addToast("链接已复制！");
     } catch {
-      addToast(`Copy failed — ${url}`, "error");
+      addToast(`复制失败 — ${url}`, "error");
     }
   }
 
@@ -87,12 +87,12 @@ export default function IdeaDetailPage() {
         <NavBar />
         <main className="mx-auto w-full max-w-[680px] px-5 py-16 text-center">
           <h1 style={{ fontFamily: "var(--font-serif)", color: "var(--color-text)" }}>
-            Idea not found
+            找不到该想法
           </h1>
           <p className="mt-2 mb-6 text-sm" style={{ color: "var(--color-muted)" }}>
-            This idea may be private or deleted.
+            该想法可能已设为私密或已被删除。
           </p>
-          <Link href="/" style={{ color: "var(--color-accent)" }}>← Back home</Link>
+          <Link href="/" style={{ color: "var(--color-accent)" }}>← 返回首页</Link>
         </main>
       </div>
     );
@@ -117,7 +117,7 @@ export default function IdeaDetailPage() {
         {/* Visibility controls */}
         <section>
           <p className="text-xs font-medium uppercase tracking-wider mb-3" style={{ color: "var(--color-muted)" }}>
-            Visibility
+            可见性
           </p>
           <VisibilityStrip
             value={idea.visibility}
@@ -130,14 +130,14 @@ export default function IdeaDetailPage() {
               className="mt-3 text-sm underline"
               style={{ color: "var(--color-accent)" }}
             >
-              Copy share link
+              复制分享链接
             </button>
           )}
         </section>
 
         {/* Meta */}
         <p className="text-xs" style={{ color: "var(--color-muted)" }}>
-          Created {new Date(idea.created_at).toLocaleDateString()}
+          创建于 {new Date(idea.created_at).toLocaleDateString("zh-CN")}
         </p>
       </main>
 

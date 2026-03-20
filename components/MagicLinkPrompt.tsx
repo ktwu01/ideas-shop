@@ -26,7 +26,7 @@ export default function MagicLinkPrompt({ onDismiss, onSent }: MagicLinkPromptPr
 
     setLoading(false);
     if (authError) {
-      setError("Couldn't send — check your email address");
+      setError("发送失败 — 请检查邮箱地址");
     } else {
       onSent();
     }
@@ -39,13 +39,13 @@ export default function MagicLinkPrompt({ onDismiss, onSent }: MagicLinkPromptPr
     >
       <div className="flex items-center justify-between mb-3">
         <p className="text-sm font-medium" style={{ color: "var(--color-text)" }}>
-          Give this idea a home
+          给这个想法找个家
         </p>
         <button
           onClick={onDismiss}
           className="text-lg leading-none p-1"
           style={{ color: "var(--color-muted)", minHeight: "44px", minWidth: "44px" }}
-          aria-label="Dismiss"
+          aria-label="关闭"
         >
           ×
         </button>
@@ -55,7 +55,7 @@ export default function MagicLinkPrompt({ onDismiss, onSent }: MagicLinkPromptPr
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="your@email.com"
+          placeholder="你的邮箱地址"
           required
           className="flex-1 px-3 py-2 rounded border text-sm min-h-[44px]"
           style={{
@@ -70,7 +70,7 @@ export default function MagicLinkPrompt({ onDismiss, onSent }: MagicLinkPromptPr
           className="px-4 py-2 rounded text-sm font-medium min-h-[44px]"
           style={{ backgroundColor: "var(--color-accent)", color: "#fff" }}
         >
-          {loading ? "…" : "Save →"}
+          {loading ? "……" : "保存 →"}
         </button>
       </form>
       {error && (

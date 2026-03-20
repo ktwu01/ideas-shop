@@ -2,9 +2,9 @@
 import type { Visibility } from "@/lib/types";
 
 const OPTIONS: { value: Visibility; label: string; description: string }[] = [
-  { value: "private", label: "Private",  description: "Only you" },
-  { value: "shared",  label: "Shared",   description: "Anyone with the link" },
-  { value: "open",    label: "Open",     description: "Discoverable by anyone" },
+  { value: "private", label: "私密",  description: "仅自己可见" },
+  { value: "shared",  label: "共享",  description: "有链接的人可见" },
+  { value: "open",    label: "公开",  description: "所有人可发现" },
 ];
 
 interface VisibilityStripProps {
@@ -17,7 +17,7 @@ export default function VisibilityStrip({ value, onChange, disabled }: Visibilit
   return (
     <div
       role="radiogroup"
-      aria-label="Idea visibility"
+      aria-label="想法可见性"
       className="flex rounded-lg border overflow-hidden"
       style={{ borderColor: "var(--color-border)" }}
     >

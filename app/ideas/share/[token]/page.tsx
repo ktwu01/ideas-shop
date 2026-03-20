@@ -27,12 +27,12 @@ export default async function SharedIdeaPage({ params }: Props) {
         style={{ backgroundColor: "var(--color-bg)" }}
       >
         <h1 style={{ fontFamily: "var(--font-serif)", color: "var(--color-text)" }}>
-          Idea not found
+          找不到该想法
         </h1>
         <p className="mt-2 mb-6 text-sm" style={{ color: "var(--color-muted)" }}>
-          This link may have expired or been made private.
+          该链接可能已过期或已设为私密。
         </p>
-        <Link href="/" style={{ color: "var(--color-accent)" }}>← Ideas Shop</Link>
+        <Link href="/" style={{ color: "var(--color-accent)" }}>← 创意仓库</Link>
       </main>
     );
   }
@@ -43,7 +43,7 @@ export default async function SharedIdeaPage({ params }: Props) {
   if (!briefResult.success) {
     return (
       <main className="flex items-center justify-center min-h-screen px-5">
-        <p style={{ color: "var(--color-muted)" }}>Couldn't load this idea.</p>
+        <p style={{ color: "var(--color-muted)" }}>无法加载该想法。</p>
       </main>
     );
   }
@@ -65,9 +65,9 @@ export default async function SharedIdeaPage({ params }: Props) {
 
       {/* Soft acquisition CTA — not a popup, not a modal */}
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-        Have your own ideas?{" "}
+        你也有自己的想法？{" "}
         <Link href="/" style={{ color: "var(--color-accent)" }}>
-          Ideas Shop →
+          创意仓库 →
         </Link>
       </p>
     </main>

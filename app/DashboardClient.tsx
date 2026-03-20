@@ -39,14 +39,14 @@ export default function DashboardClient({ initialSerendipity, initialIdeas }: Pr
       {/* Ideas list */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xs font-medium uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>
-          Your ideas
+          我的想法
         </h2>
         <Link
           href="/capture"
           className="text-sm font-medium"
           style={{ color: "var(--color-accent)" }}
         >
-          + New idea
+          + 新想法
         </Link>
       </div>
       <div>
@@ -68,17 +68,17 @@ function EmptyState() {
         className="text-2xl mb-2"
         style={{ fontFamily: "var(--font-serif)", color: "var(--color-text)" }}
       >
-        💡 Your ideas live here.
+        💡 你的想法都在这里。
       </p>
       <p className="text-sm mb-6" style={{ color: "var(--color-muted)" }}>
-        The best ones are the ones you almost forgot. Start somewhere.
+        最好的想法往往是那些差点被遗忘的。先记下来再说。
       </p>
       <Link
         href="/capture"
         className="inline-block px-5 py-2.5 rounded text-sm font-medium"
         style={{ backgroundColor: "var(--color-accent)", color: "#fff", minHeight: "44px" }}
       >
-        Drop your first idea →
+        记录第一个想法 →
       </Link>
     </div>
   );

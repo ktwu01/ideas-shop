@@ -12,7 +12,7 @@ export default function IdeaBrief({ brief }: { brief: IdeaBriefType }) {
           className="text-xs font-medium uppercase tracking-wider mb-1"
           style={{ color: "var(--color-muted)" }}
         >
-          Problem
+          问题
         </h2>
         <p style={{ color: "var(--color-text)" }}>{brief.problem}</p>
       </section>
@@ -22,7 +22,7 @@ export default function IdeaBrief({ brief }: { brief: IdeaBriefType }) {
           className="text-xs font-medium uppercase tracking-wider mb-1"
           style={{ color: "var(--color-muted)" }}
         >
-          Hypothesis
+          假设
         </h2>
         <p style={{ color: "var(--color-text)" }}>{brief.hypothesis}</p>
       </section>
@@ -51,7 +51,7 @@ export default function IdeaBrief({ brief }: { brief: IdeaBriefType }) {
             className="text-xs font-medium uppercase tracking-wider mb-2"
             style={{ color: "var(--color-muted)" }}
           >
-            Next actions
+            下一步行动
           </h2>
           <ul className="space-y-1">
             {brief.next_actions.map((action, i) => (
