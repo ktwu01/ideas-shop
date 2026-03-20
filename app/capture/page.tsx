@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import type { Message } from "ai";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { saveDraft, loadDraft, clearDraft } from "@/lib/draft";
+import { saveDraft, loadDraft, clearDraft, savePendingIdeaId } from "@/lib/draft";
 import { extractBrief } from "@/lib/ai/capture";
 import DraftRecoveryBanner from "@/components/DraftRecoveryBanner";
 import MagicLinkPrompt from "@/components/MagicLinkPrompt";
@@ -107,6 +107,7 @@ export default function CapturePage() {
       clearDraft();
 
       if (!isLoggedIn) {
+        savePendingIdeaId(idea.id); // auth/confirm will redirect to this idea
         setShowAuthPrompt(true);
       } else {
         // Trigger plan generation async (fire and forget)

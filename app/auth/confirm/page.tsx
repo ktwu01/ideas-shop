@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { loadDraft, clearDraft } from "@/lib/draft";
+import { loadDraft, clearDraft, loadPendingIdeaId, clearPendingIdeaId } from "@/lib/draft";
 
 export default function AuthConfirmPage() {
   const router = useRouter();
@@ -13,10 +13,16 @@ export default function AuthConfirmPage() {
     // Listen for auth state change — Supabase handles the token from the URL
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === "SIGNED_IN" && session?.user) {
-        // Claim any draft idea saved before auth
+        // Check if a just-saved idea is waiting — redirect there for the magic moment
+        const pendingIdeaId = loadPendingIdeaId();
+        if (pendingIdeaId) {
+          clearPendingIdeaId();
+          router.push(`/ideas/${pendingIdeaId}`);
+          return;
+        }
+        // Otherwise fall back to capture (with draft) or home
         const draft = loadDraft();
         if (draft) {
-          // If there's a draft raw text, redirect to capture with it
           clearDraft();
           router.push("/capture");
         } else {

@@ -83,8 +83,26 @@ h2 {
   outline-offset: 2px;
 }
 
+/* ── Dark mode — system preference ──────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg:      #1A1510;
+    --color-surface: #211A13;
+    --color-border:  #4A3728;
+    --color-text:    #F5EDD8;
+    --color-muted:   #A89880;
+    --color-accent:  #B45309;
+  }
+}
+
 /* ── Transitions ─────────────────────────────────────────────────────────── */
 * {
   transition-duration: 150ms;
   transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0ms;
+  }
 }

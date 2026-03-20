@@ -8,9 +8,9 @@ function VisibilityDot({ v }: { v: Visibility }) {
     open:    "var(--color-success)",
   };
   const labels: Record<Visibility, string> = {
-    private: "Private",
-    shared:  "Shared",
-    open:    "Open",
+    private: "私密",
+    shared:  "共享",
+    open:    "公开",
   };
   return (
     <span
@@ -25,15 +25,25 @@ function VisibilityDot({ v }: { v: Visibility }) {
 function timeAgo(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const days = Math.floor(diff / 86400000);
-  if (days === 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 30) return `${days}d ago`;
+  if (days === 0) return "今天";
+  if (days === 1) return "昨天";
+  if (days < 30) return `${days}天前`;
   const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-  return `${Math.floor(months / 12)}y ago`;
+  if (months < 12) return `${months}个月前`;
+  return `${Math.floor(months / 12)}年前`;
+}
+
+/** Ideas older than 30 days fade to signal they're dormant — serendipity will surface them. */
+function ageFade(dateStr: string): number {
+  const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000);
+  if (days < 30) return 1;
+  if (days < 90) return 0.75;
+  if (days < 365) return 0.6;
+  return 0.45;
 }
 
 export default function IdeaCard({ idea }: { idea: IdeaListItem }) {
+  const opacity = ageFade(idea.created_at);
   return (
     <Link
       href={`/ideas/${idea.id}`}
@@ -42,7 +52,7 @@ export default function IdeaCard({ idea }: { idea: IdeaListItem }) {
     >
       <span
         className="text-sm font-medium truncate mr-3 group-hover:underline"
-        style={{ color: "var(--color-text)", fontFamily: "var(--font-serif)" }}
+        style={{ color: "var(--color-text)", fontFamily: "var(--font-serif)", opacity }}
       >
         {idea.title}
       </span>

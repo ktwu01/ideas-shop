@@ -17,8 +17,25 @@ export default function IdeaDetailPage() {
   const [idea, setIdea] = useState<IdeaPublic | null>(null);
   const [loading, setLoading] = useState(true);
   const [planLoading, setPlanLoading] = useState(false);
+  const [planError, setPlanError] = useState(false);
   const [visibilityUpdating, setVisibilityUpdating] = useState(false);
   const [notFound, setNotFound] = useState(false);
+
+  function triggerPlanGeneration(ideaId: string) {
+    setPlanLoading(true);
+    setPlanError(false);
+    fetch(`/api/ideas/${ideaId}/plan`, { method: "POST" })
+      .then((r) => {
+        if (!r.ok) { setPlanError(true); return null; }
+        return r.json();
+      })
+      .then((data) => {
+        if (data?.plan) setIdea((prev) => prev ? { ...prev, ai_plan: data.plan } : prev);
+        else if (data !== null) setPlanError(true);
+      })
+      .catch(() => setPlanError(true))
+      .finally(() => setPlanLoading(false));
+  }
 
   useEffect(() => {
     fetch(`/api/ideas/${id}`)
@@ -29,16 +46,7 @@ export default function IdeaDetailPage() {
       .then((data) => {
         if (!data) return;
         setIdea(data.idea);
-        // Trigger plan generation if not yet available
-        if (!data.idea.ai_plan) {
-          setPlanLoading(true);
-          fetch(`/api/ideas/${id}/plan`, { method: "POST" })
-            .then((r) => r.json())
-            .then(({ plan }) => {
-              if (plan) setIdea((prev) => prev ? { ...prev, ai_plan: plan } : prev);
-            })
-            .finally(() => setPlanLoading(false));
-        }
+        if (!data.idea.ai_plan) triggerPlanGeneration(id);
       })
       .finally(() => setLoading(false));
   }, [id]);
@@ -109,7 +117,12 @@ export default function IdeaDetailPage() {
         <div className="border-t" style={{ borderColor: "var(--color-border)" }} />
 
         {/* AI Plan */}
-        <PlanSteps plan={idea.ai_plan} loading={planLoading} />
+        <PlanSteps
+          plan={idea.ai_plan}
+          loading={planLoading}
+          error={planError}
+          onRetry={() => triggerPlanGeneration(id)}
+        />
 
         {/* Divider */}
         <div className="border-t" style={{ borderColor: "var(--color-border)" }} />
