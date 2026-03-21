@@ -1,16 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AuthConfirmPage() {
+function AuthConfirmInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [expired, setExpired] = useState(false);
 
   useEffect(() => {
-    // Check for error in URL params (e.g. otp_expired)
     const error = searchParams.get("error") ?? searchParams.get("error_code");
     if (error) {
       setExpired(true);
@@ -70,5 +69,13 @@ export default function AuthConfirmPage() {
         请稍候。
       </p>
     </main>
+  );
+}
+
+export default function AuthConfirmPage() {
+  return (
+    <Suspense>
+      <AuthConfirmInner />
+    </Suspense>
   );
 }
