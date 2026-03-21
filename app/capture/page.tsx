@@ -58,8 +58,9 @@ export default function CapturePage() {
     if (stage !== "chat" || isLoading) return;
     const last = messages[messages.length - 1];
     if (last?.role === "assistant" && typeof last.content === "string") {
-      const trimmed = last.content.trim();
-      if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+      // Strip markdown code fences if present
+      const stripped = last.content.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
+      if (stripped.startsWith("{") && stripped.endsWith("}")) {
         handleExtract();
       }
     }
@@ -185,7 +186,8 @@ export default function CapturePage() {
               {messages.map((m: Message) => {
                 // Hide AI JSON output — it triggers auto-extract, no need to show raw JSON
                 const content = typeof m.content === "string" ? m.content.trim() : "";
-                if (m.role === "assistant" && content.startsWith("{") && content.endsWith("}")) {
+                const stripped = content.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
+                if (m.role === "assistant" && stripped.startsWith("{") && stripped.endsWith("}")) {
                   return null;
                 }
                 return (

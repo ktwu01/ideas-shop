@@ -28,8 +28,8 @@ export const POST = withErrorHandler(async (req: NextRequest) => {
     .single();
 
   if (error) {
-    console.error(JSON.stringify({ event: "db_insert_error", error: error.message, user_id: user.id }));
-    return NextResponse.json({ error: "Failed to save idea" }, { status: 500 });
+    console.error(JSON.stringify({ event: "db_insert_error", error: error.message, code: error.code, details: error.details, hint: error.hint, user_id: user.id }));
+    return NextResponse.json({ error: "Failed to save idea", detail: error.message }, { status: 500 });
   }
 
   // Append to contrib_log (best-effort — don't fail the request if this fails)

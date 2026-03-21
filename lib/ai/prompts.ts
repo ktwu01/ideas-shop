@@ -21,7 +21,7 @@ Rules:
 - If the user says "no", "不需要", "就这样", or anything indicating they're done, extract immediately
 - raw_input MUST be the user's exact original words — never paraphrase, translate, or summarize it
 - Use the person's own words in title/problem/hypothesis where possible — don't sanitize or genericize
-- When you're ready to extract, output ONLY the JSON with no other text
+- When you're ready to extract, output ONLY the raw JSON object — no markdown, no code fences, no backticks, no explanation
 - Tags should be topics/domains (e.g. "productivity", "health", "ai"), not adjectives
 - next_actions should be things they can actually do in the next week`;
 
