@@ -1,5 +1,6 @@
 const DRAFT_KEY = "ideas-shop:draft";
 const PENDING_IDEA_KEY = "ideas-shop:pending-idea-id";
+const PENDING_BRIEF_KEY = "ideas-shop:pending-brief";
 
 type SaveResult = { ok: true } | { ok: false; error: "quota_exceeded" | "unavailable" };
 
@@ -35,6 +36,27 @@ export function clearDraft(): void {
   } catch {
     // ignore
   }
+}
+
+/** Save a captured brief + conversation for a guest — claimed after login. */
+export function savePendingBrief(payload: { brief: unknown; conversation_log: unknown[] }): void {
+  if (typeof window === "undefined") return;
+  try { localStorage.setItem(PENDING_BRIEF_KEY, JSON.stringify(payload)); } catch { /* ignore */ }
+}
+
+/** Load pending brief. Returns null if none. */
+export function loadPendingBrief(): { brief: unknown; conversation_log: unknown[] } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(PENDING_BRIEF_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+/** Clear pending brief after it's been saved to the server. */
+export function clearPendingBrief(): void {
+  if (typeof window === "undefined") return;
+  try { localStorage.removeItem(PENDING_BRIEF_KEY); } catch { /* ignore */ }
 }
 
 /** Persist idea ID so auth/confirm can redirect to the right idea after magic link. */

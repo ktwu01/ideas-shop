@@ -29,7 +29,7 @@ export default function NavBar({ userEmail }: NavBarProps) {
                 {userEmail.split("@")[0]}
               </Link>
             ) : (
-              <Link href="/capture" className="text-sm" style={{ color: "var(--color-muted)" }}>
+              <Link href="/login" className="text-sm" style={{ color: "var(--color-muted)" }}>
                 登录
               </Link>
             )}

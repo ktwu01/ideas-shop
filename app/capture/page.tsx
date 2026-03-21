@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import type { Message } from "ai";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { saveDraft, loadDraft, clearDraft, savePendingIdeaId } from "@/lib/draft";
+import { saveDraft, loadDraft, clearDraft, savePendingIdeaId, savePendingBrief } from "@/lib/draft";
 import DraftRecoveryBanner from "@/components/DraftRecoveryBanner";
 import MagicLinkPrompt from "@/components/MagicLinkPrompt";
 import IdeaBrief from "@/components/IdeaBrief";
@@ -114,7 +114,11 @@ export default function CapturePage() {
       setStage("brief");
       setTimeout(() => router.push(`/ideas/${idea.id}`), 2000);
     } else if (res.status === 401) {
-      // Guest user — brief is extracted, show magic link prompt to claim idea
+      // Guest user — save brief locally so login can claim it
+      savePendingBrief({
+        brief: extractedBrief,
+        conversation_log: messages.map((m: Message) => ({ role: m.role, content: typeof m.content === "string" ? m.content : "" })),
+      });
       setShowAuthPrompt(true);
       setStage("brief");
     } else {
