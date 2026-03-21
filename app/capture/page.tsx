@@ -4,23 +4,18 @@ import { useChat } from "@ai-sdk/react";
 import type { Message } from "ai";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { saveDraft, loadDraft, clearDraft, savePendingIdeaId, savePendingBrief } from "@/lib/draft";
+import { saveDraft, loadDraft, clearDraft } from "@/lib/draft";
 import DraftRecoveryBanner from "@/components/DraftRecoveryBanner";
-import MagicLinkPrompt from "@/components/MagicLinkPrompt";
 import IdeaBrief from "@/components/IdeaBrief";
 import type { IdeaBrief as IdeaBriefType } from "@/lib/schemas/idea";
-import { createClient } from "@/lib/supabase/client";
 
-type Stage = "chat" | "extracting" | "brief" | "draft_saved" | "magic_link_sent";
+type Stage = "chat" | "extracting" | "brief" | "draft_saved";
 
 export default function CapturePage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("chat");
   const [brief, setBrief] = useState<IdeaBriefType | null>(null);
   const [savedIdeaId, setSavedIdeaId] = useState<string | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [showAuthPrompt, setShowAuthPrompt] = useState(false);
-  const [magicLinkDismissed, setMagicLinkDismissed] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -28,12 +23,6 @@ export default function CapturePage() {
   const { messages, input, handleInputChange, handleSubmit, isLoading, setInput } = useChat({
     api: "/api/chat",
   });
-
-  // Check auth status
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data: { user } }) => setIsLoggedIn(!!user));
-  }, []);
 
   // Check for draft on mount
   useEffect(() => {
@@ -114,13 +103,9 @@ export default function CapturePage() {
       setStage("brief");
       setTimeout(() => router.push(`/ideas/${idea.id}`), 2000);
     } else if (res.status === 401) {
-      // Guest user — save brief locally so login can claim it
-      savePendingBrief({
-        brief: extractedBrief,
-        conversation_log: messages.map((m: Message) => ({ role: m.role, content: typeof m.content === "string" ? m.content : "" })),
-      });
-      setShowAuthPrompt(true);
-      setStage("brief");
+      // Should not happen — middleware requires auth for /capture
+      // Fall through to draft_saved as a safety net
+      setStage("draft_saved");
     } else {
       setStage("draft_saved");
     }
@@ -288,28 +273,6 @@ export default function CapturePage() {
           </div>
         )}
 
-        {/* Stage: magic link sent */}
-        {stage === "magic_link_sent" && (
-          <div className="text-center py-12">
-            <p
-              className="text-2xl mb-3"
-              style={{ fontFamily: "var(--font-serif)", color: "var(--color-text)" }}
-            >
-              请查收邮件。
-            </p>
-            <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-              你的想法在等你。点击邮件中的链接认领它。
-            </p>
-          </div>
-        )}
-
-        {/* Magic link auth prompt (for guests who just saved a brief) */}
-        {brief && showAuthPrompt && !magicLinkDismissed && stage !== "magic_link_sent" && (
-          <MagicLinkPrompt
-            onDismiss={() => setMagicLinkDismissed(true)}
-            onSent={() => setStage("magic_link_sent")}
-          />
-        )}
       </main>
     </div>
   );

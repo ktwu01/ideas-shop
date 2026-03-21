@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { loadDraft, clearDraft, loadPendingIdeaId, clearPendingIdeaId, loadPendingBrief, clearPendingBrief } from "@/lib/draft";
 
 export default function AuthConfirmPage() {
   const router = useRouter();
@@ -19,39 +18,11 @@ export default function AuthConfirmPage() {
     }
 
     const supabase = createClient();
+    const next = searchParams.get("next") ?? "/";
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === "SIGNED_IN" && session?.user) {
-        const pendingIdeaId = loadPendingIdeaId();
-        if (pendingIdeaId) {
-          clearPendingIdeaId();
-          router.push(`/ideas/${pendingIdeaId}`);
-          return;
-        }
-
-        const pendingBrief = loadPendingBrief();
-        if (pendingBrief) {
-          clearPendingBrief();
-          const res = await fetch("/api/ideas", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(pendingBrief),
-          });
-          if (res.ok) {
-            const { idea } = await res.json();
-            fetch(`/api/ideas/${idea.id}/plan`, { method: "POST" });
-            router.push(`/ideas/${idea.id}`);
-            return;
-          }
-        }
-
-        const draft = loadDraft();
-        if (draft) {
-          clearDraft();
-          router.push("/capture");
-        } else {
-          router.push("/");
-        }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") {
+        router.push(next);
       }
     });
 

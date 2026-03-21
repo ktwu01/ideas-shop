@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next") ?? "/";
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -17,9 +18,10 @@ export default function LoginPage() {
     setError(null);
 
     const supabase = createClient();
+    const redirectTo = `${window.location.origin}/auth/confirm?next=${encodeURIComponent(next)}`;
     const { error: authError } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/auth/confirm` },
+      options: { emailRedirectTo: redirectTo },
     });
 
     setLoading(false);
@@ -40,7 +42,7 @@ export default function LoginPage() {
           请查收邮件。
         </p>
         <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-          点击邮件中的链接即可登录。
+          点击邮件中的链接，回到这里继续记录你的想法。
         </p>
       </main>
     );

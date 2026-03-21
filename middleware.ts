@@ -26,7 +26,15 @@ export async function middleware(request: NextRequest) {
   );
 
   // Refresh session — do not remove this
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  // /capture requires auth — redirect to /login with next param
+  if (!user && request.nextUrl.pathname === "/capture") {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("next", "/capture");
+    return NextResponse.redirect(loginUrl);
+  }
 
   return supabaseResponse;
 }
