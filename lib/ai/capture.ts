@@ -57,6 +57,13 @@ export async function extractBrief(
     if (!jsonMatch) return null;
 
     const parsed = JSON.parse(jsonMatch[0]);
+    // Always override raw_input with everything the user actually said —
+    // AI sometimes copies the extraction trigger instead of the user's real words.
+    const userWords = messages
+      .filter((m) => m.role === "user")
+      .map((m) => m.content)
+      .join("\n");
+    if (userWords) parsed.raw_input = userWords;
     const result = IdeaBriefSchema.safeParse(parsed);
     if (!result.success) {
       console.error("Brief validation failed:", result.error.flatten());
