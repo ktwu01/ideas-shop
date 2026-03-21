@@ -79,7 +79,7 @@ export default function CapturePage() {
     setStage("extracting");
     const chatMessages = messages.map((m: Message) => ({
       role: m.role as "user" | "assistant",
-      content: typeof m.content === "string" ? m.content : "",
+      content: typeof m.content === "string" ? m.content.trim() : "",
     }));
 
     const extractRes = await fetch("/api/ideas/extract", {
