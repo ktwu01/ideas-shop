@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 interface NavBarProps {
@@ -15,8 +16,9 @@ export default function NavBar({ userEmail }: NavBarProps) {
       {/* Top bar */}
       <header className="sticky top-0 z-10 border-b" style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-bg)" }}>
         <div className="mx-auto flex max-w-[680px] items-center justify-between px-5 h-14">
-          <Link href="/" className="font-serif text-lg" style={{ color: "var(--color-text)", fontFamily: "var(--font-serif)" }}>
-            创意仓库
+          <Link href="/" className="flex items-center gap-2">
+            <Image src="/logo.png" alt="创意仓库" width={28} height={28} priority />
+            <span className="font-serif text-lg" style={{ color: "var(--color-text)", fontFamily: "var(--font-serif)" }}>创意仓库</span>
           </Link>
           <div className="flex items-center gap-3">
             {userEmail ? (

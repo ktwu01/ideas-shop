@@ -5,6 +5,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "创意仓库",
   description: "好创意不会消失在这里。",
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({
