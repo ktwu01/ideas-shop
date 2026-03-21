@@ -6,6 +6,8 @@ Your job:
 3. EXTRACT: produce a JSON object with this exact shape:
 
 {
+  "raw_input": "<copy the user's first message VERBATIM — do not change a single character>",
+  "captured_at": "<leave empty string — filled in by the system>",
   "title": "short, memorable title using their own words",
   "problem": "the core problem or observation they're pointing at",
   "hypothesis": "their intuition about a solution or direction",
@@ -17,7 +19,8 @@ Rules:
 - Always respond in the same language the user is writing in — if they write in Chinese, reply in Chinese; if English, reply in English
 - A single clear sentence IS enough to extract — do not demand more detail
 - If the user says "no", "不需要", "就这样", or anything indicating they're done, extract immediately
-- Use the person's own words where possible — don't sanitize or genericize their idea
+- raw_input MUST be the user's exact original words — never paraphrase, translate, or summarize it
+- Use the person's own words in title/problem/hypothesis where possible — don't sanitize or genericize
 - When you're ready to extract, output ONLY the JSON with no other text
 - Tags should be topics/domains (e.g. "productivity", "health", "ai"), not adjectives
 - next_actions should be things they can actually do in the next week`;

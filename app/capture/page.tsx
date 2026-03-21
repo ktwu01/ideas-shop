@@ -95,6 +95,9 @@ export default function CapturePage() {
       return;
     }
 
+    // Stamp the capture time client-side — not AI-generated, not server-guessed
+    extractedBrief.captured_at = new Date().toISOString();
+
     setBrief(extractedBrief);
 
     // Save to server

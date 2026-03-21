@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const IdeaBriefSchema = z.object({
+  raw_input: z.string().min(1),        // user's exact words, never modified by AI
+  captured_at: z.string(),             // ISO 8601 UTC timestamp set by client
   title: z.string().min(1).max(200),
   problem: z.string().min(1).max(1000),
   hypothesis: z.string().min(1).max(1000),
