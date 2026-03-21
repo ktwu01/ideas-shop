@@ -53,6 +53,19 @@ export default function CapturePage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Auto-extract when AI outputs JSON (it decided the conversation is complete)
+  useEffect(() => {
+    if (stage !== "chat" || isLoading) return;
+    const last = messages[messages.length - 1];
+    if (last?.role === "assistant" && typeof last.content === "string") {
+      const trimmed = last.content.trim();
+      if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+        handleExtract();
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, isLoading]);
+
   function handleRecoverDraft() {
     const draft = loadDraft();
     if (draft) setInput(draft);
@@ -166,28 +179,35 @@ export default function CapturePage() {
                   你在想什么？
                 </p>
               )}
-              {messages.map((m: Message) => (
-                <div key={m.id} className={m.role === "user" ? "text-right" : "text-left"}>
-                  <span
-                    className="inline-block px-4 py-2 rounded-lg text-sm max-w-[85%]"
-                    style={{
-                      backgroundColor: m.role === "user" ? "var(--color-accent)" : "var(--color-surface)",
-                      color: m.role === "user" ? "#fff" : "var(--color-text)",
-                      borderRadius: "12px",
-                      fontStyle: m.role === "assistant" ? "italic" : "normal",
-                    }}
-                  >
-                    {m.content}
-                  </span>
-                </div>
-              ))}
-              {isLoading && (
+              {messages.map((m: Message) => {
+                // Hide AI JSON output — it triggers auto-extract, no need to show raw JSON
+                const content = typeof m.content === "string" ? m.content.trim() : "";
+                if (m.role === "assistant" && content.startsWith("{") && content.endsWith("}")) {
+                  return null;
+                }
+                return (
+                  <div key={m.id} className={m.role === "user" ? "text-right" : "text-left"}>
+                    <span
+                      className="inline-block px-4 py-2 rounded-lg text-sm max-w-[85%]"
+                      style={{
+                        backgroundColor: m.role === "user" ? "var(--color-accent)" : "var(--color-surface)",
+                        color: m.role === "user" ? "#fff" : "var(--color-text)",
+                        borderRadius: "12px",
+                        fontStyle: m.role === "assistant" ? "italic" : "normal",
+                      }}
+                    >
+                      {m.content}
+                    </span>
+                  </div>
+                );
+              })}
+              {(isLoading || stage === "extracting") && (
                 <div className="text-left">
                   <span
                     className="inline-block px-4 py-2 rounded-lg text-sm"
                     style={{ backgroundColor: "var(--color-surface)", color: "var(--color-muted)", fontStyle: "italic" }}
                   >
-                    思考中……
+                    {stage === "extracting" ? "正在整理你的想法……" : "思考中……"}
                   </span>
                 </div>
               )}
