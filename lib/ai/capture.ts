@@ -27,14 +27,15 @@ async function extractWithGemini(messages: Message[]): Promise<string> {
     systemInstruction: CAPTURE_SYSTEM_PROMPT + EXTRACT_SUFFIX,
   });
 
-  const history = messages.slice(0, -1).map((m) => ({
+  const history = messages.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }],
   }));
-  const lastMessage = messages[messages.length - 1];
 
   const chat = model.startChat({ history });
-  const result = await chat.sendMessage(lastMessage.content);
+  const result = await chat.sendMessage(
+    "Based on our conversation, output ONLY the JSON object — no explanation, no markdown, just the raw JSON."
+  );
   return result.response.text();
 }
 
