@@ -236,7 +236,7 @@ export default function CapturePage() {
                 >
                   发送
                 </button>
-                {messages.length >= 2 && (
+                {messages.length >= 4 && (
                   <button
                     type="button"
                     onClick={handleExtractManually}
