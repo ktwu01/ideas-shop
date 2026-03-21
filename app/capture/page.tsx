@@ -5,7 +5,6 @@ import type { Message } from "ai";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { saveDraft, loadDraft, clearDraft, savePendingIdeaId } from "@/lib/draft";
-import { extractBrief } from "@/lib/ai/capture";
 import DraftRecoveryBanner from "@/components/DraftRecoveryBanner";
 import MagicLinkPrompt from "@/components/MagicLinkPrompt";
 import IdeaBrief from "@/components/IdeaBrief";
@@ -83,7 +82,12 @@ export default function CapturePage() {
       content: typeof m.content === "string" ? m.content : "",
     }));
 
-    const extractedBrief = await extractBrief(chatMessages);
+    const extractRes = await fetch("/api/ideas/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: chatMessages }),
+    });
+    const extractedBrief = extractRes.ok ? (await extractRes.json()).brief : null;
     if (!extractedBrief) {
       setStage("draft_saved");
       return;
