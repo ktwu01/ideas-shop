@@ -10,6 +10,7 @@ interface NavBarProps {
 export default function NavBar({ userEmail }: NavBarProps) {
   const pathname = usePathname();
   const isCapture = pathname === "/capture";
+  const isPlaza = pathname === "/plaza";
 
   return (
     <>
@@ -20,7 +21,14 @@ export default function NavBar({ userEmail }: NavBarProps) {
             <Image src="/logo.png" alt="创意仓库" width={28} height={28} priority />
             <span className="font-serif text-lg" style={{ color: "var(--color-text)", fontFamily: "var(--font-serif)" }}>创意仓库</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/plaza"
+              className="text-sm hidden sm:block"
+              style={{ color: isPlaza ? "var(--color-accent)" : "var(--color-muted)" }}
+            >
+              广场
+            </Link>
             {userEmail ? (
               <Link
                 href="/api/auth/signout"
@@ -54,6 +62,14 @@ export default function NavBar({ userEmail }: NavBarProps) {
           首页
         </Link>
         <Link
+          href="/plaza"
+          className="flex flex-1 flex-col items-center justify-center h-14 text-xs gap-0.5"
+          style={{ color: isPlaza ? "var(--color-accent)" : "var(--color-muted)", minHeight: "44px" }}
+        >
+          <PlazaIcon />
+          广场
+        </Link>
+        <Link
           href="/capture"
           className="flex flex-1 flex-col items-center justify-center h-14 text-xs gap-0.5"
           style={{ color: isCapture ? "var(--color-accent)" : "var(--color-muted)", minHeight: "44px" }}
@@ -70,6 +86,14 @@ function HomeIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1h-4v-4H8v4H4a1 1 0 01-1-1V9.5z" stroke="currentColor" strokeWidth="1.5" fill="none" />
+    </svg>
+  );
+}
+
+function PlazaIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M3 14h14M3 10h14M3 6h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }

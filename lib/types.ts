@@ -28,6 +28,15 @@ export interface IdeaPublic {
   creator_email: string | null;
 }
 
+// Minimal form for the public plaza
+export interface PlazaItem {
+  id: string;
+  title: string;
+  brief: Pick<IdeaBrief, "problem">;
+  creator_email: string | null;
+  created_at: string;
+}
+
 // Minimal form for the ideas list
 export interface IdeaListItem {
   id: string;

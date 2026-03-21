@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { withErrorHandler } from "@/lib/api";
 
 // GET /api/ideas/[id] — get single idea
@@ -11,7 +11,7 @@ export const GET = withErrorHandler(async (req: NextRequest, ctx) => {
 
   const { data: idea, error } = await supabase
     .from("ideas")
-    .select("id, user_id, title, brief, conversation_log, ai_plan, visibility, share_token, created_at, last_viewed_at")
+    .select("id, user_id, title, brief, conversation_log, ai_plan, visibility, share_token, created_at, last_viewed_at, creator_email")
     .eq("id", id)
     .single();
 
@@ -34,14 +34,9 @@ export const GET = withErrorHandler(async (req: NextRequest, ctx) => {
     await supabase.from("contrib_log").insert({ idea_id: id, user_id: user!.id, action: "viewed" });
   }
 
-  // Look up creator email via service role (auth.users not accessible via anon key)
-  const serviceClient = createServiceClient();
-  const { data: userData } = await serviceClient.auth.admin.getUserById(idea.user_id);
-  const creator_email = userData?.user?.email ?? null;
-
   // Never expose conversation_log to non-owners
   const response = isOwner
-    ? { ...idea, creator_email }
-    : { ...idea, conversation_log: undefined, creator_email };
+    ? idea
+    : { ...idea, conversation_log: undefined };
   return NextResponse.json({ idea: response });
 });

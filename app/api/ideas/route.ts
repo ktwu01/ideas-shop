@@ -23,6 +23,7 @@ export const POST = withErrorHandler(async (req: NextRequest) => {
       title:            briefResult.data.title,
       brief:            briefResult.data,
       conversation_log: body.conversation_log ?? [],
+      creator_email:    user.email ?? null,
     })
     .select("id, title, visibility, created_at, last_viewed_at")
     .single();
