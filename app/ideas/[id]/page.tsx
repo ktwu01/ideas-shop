@@ -149,9 +149,12 @@ export default function IdeaDetailPage() {
         </section>
 
         {/* Meta */}
-        <p className="text-xs" style={{ color: "var(--color-muted)" }}>
-          创建于 {new Date(idea.created_at).toLocaleDateString("zh-CN")}
-        </p>
+        <div className="text-xs space-y-1" style={{ color: "var(--color-muted)" }}>
+          {idea.creator_email && (
+            <p>作者：{idea.creator_email}</p>
+          )}
+          <p>创建于 {new Date(idea.created_at).toLocaleDateString("zh-CN")}</p>
+        </div>
       </main>
 
       <Toast toasts={toasts} onDismiss={dismiss} />

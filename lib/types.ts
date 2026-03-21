@@ -25,6 +25,7 @@ export interface IdeaPublic {
   share_token: string;
   created_at: string;
   last_viewed_at: string;
+  creator_email: string | null;
 }
 
 // Minimal form for the ideas list
