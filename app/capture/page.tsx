@@ -109,16 +109,14 @@ export default function CapturePage() {
       const { idea } = await res.json();
       setSavedIdeaId(idea.id);
       clearDraft();
-
-      if (!isLoggedIn) {
-        savePendingIdeaId(idea.id); // auth/confirm will redirect to this idea
-        setShowAuthPrompt(true);
-      } else {
-        // Trigger plan generation async (fire and forget)
-        fetch(`/api/ideas/${idea.id}/plan`, { method: "POST" });
-        setStage("brief");
-        setTimeout(() => router.push(`/ideas/${idea.id}`), 2000);
-      }
+      // Trigger plan generation async (fire and forget)
+      fetch(`/api/ideas/${idea.id}/plan`, { method: "POST" });
+      setStage("brief");
+      setTimeout(() => router.push(`/ideas/${idea.id}`), 2000);
+    } else if (res.status === 401) {
+      // Guest user — brief is extracted, show magic link prompt to claim idea
+      setShowAuthPrompt(true);
+      setStage("brief");
     } else {
       setStage("draft_saved");
     }
